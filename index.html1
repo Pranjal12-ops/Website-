@@ -1,0 +1,49 @@
+<!-- Save as modi-short.html and open -->
+<!doctype html><meta charset="utf-8"><title>Modiji Short</title>
+<style>body{background:#071025;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:20px}canvas{display:block;margin:12px auto;border-radius:8px;background:#062433}</style>
+<h3>Modiji — Catch the green!</h3>
+<canvas id="c" width="480" height="320"></canvas>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),W=cv.width,H=cv.height;
+let p={x:W/2-40,y:H-34,w:80,h:28},score=0,lives=3,items=[];
+function spawn(){items.push({x:20+Math.random()*(W-60),y:-20,s:20,type:Math.random()<0.75?'t':'c',vy:1+Math.random()*2})}
+function rect(a,b){return !(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y)}
+function update(){
+  // spawn occasionally
+  if(Math.random()<0.04) spawn();
+  items.forEach(it=>it.y+=it.vy);
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];
+    if(rect(it,{x:p.x,y:p.y,w:p.w,h:p.h})){
+      if(it.type==='t') score+=10; else lives--;
+      items.splice(i,1);
+    }else if(it.y>H+30) items.splice(i,1);
+  }
+  // draw
+  cx.clearRect(0,0,W,H);
+  // player
+  cx.fillStyle='#ffd880'; cx.fillRect(p.x,p.y,p.w,p.h);
+  cx.fillStyle='#062433'; cx.font='bold 14px sans-serif'; cx.textAlign='center'; cx.fillText('Modiji',p.x+p.w/2,p.y+18);
+  // items
+  items.forEach(it=>{
+    cx.fillStyle = it.type==='t' ? '#2ecc71' : '#ff6b6b';
+    cx.fillRect(it.x,it.y,it.s,it.s);
+  });
+  // hud
+  cx.fillStyle='#fff'; cx.font='13px sans-serif'; cx.textAlign='left';
+  cx.fillText('Score: '+score,8,16); cx.fillText('Lives: '+lives,8,34);
+  if(lives<=0){ cx.fillStyle='rgba(0,0,0,0.6)'; cx.fillRect(W/2-100,H/2-30,200,60); cx.fillStyle='#fff'; cx.textAlign='center'; cx.fillText('GAME OVER — Final: '+score,W/2,H/2); return; }
+  requestAnimationFrame(update);
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a') p.x=Math.max(6,p.x-20);
+  if(e.key==='ArrowRight'||e.key==='d') p.x=Math.min(W-p.w-6,p.x+20);
+  if(e.key===' ') { p.x +=  (p.x < W/2 ? 100 : -100); p.x = Math.max(6, Math.min(W-p.w-6, p.x)); }
+});
+cv.addEventListener('click',e=>{
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left;
+  if(x < W/2) p.x=Math.max(6,p.x-40); else p.x=Math.min(W-p.w-6,p.x+40);
+});
+update();
+</script>
+
